@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Беларусь 2024: План Студенческой Поездки</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container { height: 350px; }
+        }
+        .tab-active { border-bottom: 2px solid #ea580c; color: #ea580c; font-weight: 600; }
+        .tab-inactive { color: #6b7280; }
+        .card-hover:hover { transform: translateY(-2px); transition: all 0.3s ease; }
+    </style>
+    <!-- Chosen Palette: Warm Neutrals with Orange Accent (Energetic but organized) -->
+    <!-- Application Structure Plan: 
+         1. Dashboard Header: Quick stats about the trip (Participants, Duration, Budget Goal).
+         2. "Vibe Check" Section: Visualization of the trip balance (Culture vs. Fun vs. Nature).
+         3. Interactive Itinerary (The Core): A day-by-day switcher. This is crucial for planning. Users click a day to see logistics, costs, and 'unusual' spots.
+         4. Budget Calculator: Students are budget-conscious. Inputs for spending habits -> Dynamic Chart output.
+         5. The "Lake House" Guide: Specific advice section for the group request about the nature retreat.
+         6. Transport & Logistics: Practical tab for trains/buses.
+    -->
+    <!-- Visualization & Content Choices:
+         1. Trip Balance (Pie Chart): Shows the mix of activities to reassure the user it's not just "boring museums".
+         2. Budget Breakdown (Bar Chart): Shows where money goes (Transport/Food/Housing) based on interactive sliders.
+         3. Itinerary Timeline (HTML/JS): Task-oriented view to step through the days.
+         4. Transport Mode Comparison (Doughnut Chart): Visualizing travel time vs cost efficiency.
+         CONFIRMATION: NO SVG graphics used. NO Mermaid JS used.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="text-gray-800">
+
+    <!-- Navigation -->
+    <nav class="bg-white shadow-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <span class="text-2xl font-bold text-orange-600 tracking-wider">BY TRIP <span class="text-gray-800 text-base font-normal hidden sm:inline">| Студенческий Тур</span></span>
+                </div>
+                <div class="flex space-x-4 items-center overflow-x-auto">
+                    <button onclick="scrollToSection('dashboard')" class="px-3 py-2 rounded-md text-sm font-medium hover:text-orange-600">Дашборд</button>
+                    <button onclick="scrollToSection('itinerary')" class="px-3 py-2 rounded-md text-sm font-medium hover:text-orange-600">Маршрут</button>
+                    <button onclick="scrollToSection('budget')" class="px-3 py-2 rounded-md text-sm font-medium hover:text-orange-600">Бюджет</button>
+                    <button onclick="scrollToSection('logistics')" class="px-3 py-2 rounded-md text-sm font-medium hover:text-orange-600">Логистика</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
+
+        <!-- Intro / Context -->
+        <section id="dashboard" class="text-center space-y-4">
+            <h1 class="text-4xl font-bold text-gray-900">Минск, Замки и Озера</h1>
+            <p class="max-w-2xl mx-auto text-lg text-gray-600">
+                Интерактивный план для группы из 10 студентов. Общественный транспорт, необычные места, бюджет и отдых на природе.
+                Старт: <span class="font-semibold text-orange-600">Начало июня</span> | Длительность: <span class="font-semibold text-orange-600">6 Дней</span>
+            </p>
+            
+            <!-- Key Metrics Grid -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8">
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+                    <div class="text-3xl font-bold text-orange-500">10</div>
+                    <div class="text-sm text-gray-500 uppercase tracking-wide">Человек</div>
+                </div>
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+                    <div class="text-3xl font-bold text-blue-500">2</div>
+                    <div class="text-sm text-gray-500 uppercase tracking-wide">Замка</div>
+                </div>
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+                    <div class="text-3xl font-bold text-green-500">1</div>
+                    <div class="text-sm text-gray-500 uppercase tracking-wide">Коттедж у озера</div>
+                </div>
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+                    <div class="text-3xl font-bold text-purple-500">🚆</div>
+                    <div class="text-sm text-gray-500 uppercase tracking-wide">Только ЖД/Автобус</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Balance Visualization -->
+        <section class="bg-white rounded-2xl shadow-sm p-6 md:p-8">
+            <div class="grid md:grid-cols-2 gap-8 items-center">
+                <div>
+                    <h2 class="text-2xl font-bold mb-4">Баланс Поездки</h2>
+                    <p class="text-gray-600 mb-6">
+                        Этот план составлен так, чтобы избежать "скучных экскурсий". Мы смешали обязательную классику (замки) с андеграундом Минска и релаксом на природе. График показывает распределение времени активности.
+                    </p>
+                    <ul class="space-y-2 text-sm">
+                        <li class="flex items-center"><span class="w-3 h-3 rounded-full bg-blue-500 mr-2"></span> <strong>Город & Андеграунд:</strong> Улица Октябрьская, Зыбицкая, Стрит-арт.</li>
+                        <li class="flex items-center"><span class="w-3 h-3 rounded-full bg-orange-500 mr-2"></span> <strong>История (Нескучная):</strong> Замки Мир и Несвиж, Гродно.</li>
+                        <li class="flex items-center"><span class="w-3 h-3 rounded-full bg-green-500 mr-2"></span> <strong>Природа & Чилл:</strong> Аренда усадьбы, шашлыки, озеро.</li>
+                        <li class="flex items-center"><span class="w-3 h-3 rounded-full bg-gray-400 mr-2"></span> <strong>Логистика:</strong> Поезда и автобусы.</li>
+                    </ul>
+                </div>
+                <div class="chart-container">
+                    <canvas id="balanceChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Itinerary Section -->
+        <section id="itinerary" class="space-y-6">
+            <div class="border-l-4 border-orange-500 pl-4">
+                <h2 class="text-3xl font-bold text-gray-900">Интерактивный Маршрут</h2>
+                <p class="text-gray-600 mt-1">Нажмите на день, чтобы увидеть детальный план передвижений и активностей для группы.</p>
+            </div>
+
+            <div class="flex flex-col lg:flex-row gap-6">
+                <!-- Day Selector -->
+                <div class="lg:w-1/4 flex lg:flex-col overflow-x-auto lg:overflow-visible space-x-2 lg:space-x-0 lg:space-y-2 pb-2 lg:pb-0">
+                    <button onclick="updateDay(1)" id="day-btn-1" class="day-btn w-full text-left px-4 py-3 rounded-lg bg-orange-50 hover:bg-orange-100 transition duration-200 border-l-4 border-transparent focus:outline-none whitespace-nowrap">
+                        <div class="font-bold">День 1</div>
+                        <div class="text-xs text-gray-500">Прибытие в Минск</div>
+                    </button>
+                    <button onclick="updateDay(2)" id="day-btn-2" class="day-btn w-full text-left px-4 py-3 rounded-lg hover:bg-gray-50 transition duration-200 border-l-4 border-transparent focus:outline-none whitespace-nowrap">
+                        <div class="font-bold">День 2</div>
+                        <div class="text-xs text-gray-500">Альтернативный Минск</div>
+                    </button>
+                    <button onclick="updateDay(3)" id="day-btn-3" class="day-btn w-full text-left px-4 py-3 rounded-lg hover:bg-gray-50 transition duration-200 border-l-4 border-transparent focus:outline-none whitespace-nowrap">
+                        <div class="font-bold">День 3</div>
+                        <div class="text-xs text-gray-500">Замковый Тур (Своим ходом)</div>
+                    </button>
+                    <button onclick="updateDay(4)" id="day-btn-4" class="day-btn w-full text-left px-4 py-3 rounded-lg hover:bg-gray-50 transition duration-200 border-l-4 border-transparent focus:outline-none whitespace-nowrap">
+                        <div class="font-bold">День 4</div>
+                        <div class="text-xs text-gray-500">Переезд в Гродно</div>
+                    </button>
+                    <button onclick="updateDay(5)" id="day-btn-5" class="day-btn w-full text-left px-4 py-3 rounded-lg hover:bg-gray-50 transition duration-200 border-l-4 border-transparent focus:outline-none whitespace-nowrap">
+                        <div class="font-bold">День 5</div>
+                        <div class="text-xs text-gray-500">Королевский Гродно</div>
+                    </button>
+                    <button onclick="updateDay(6)" id="day-btn-6" class="day-btn w-full text-left px-4 py-3 rounded-lg hover:bg-gray-50 transition duration-200 border-l-4 border-transparent focus:outline-none whitespace-nowrap">
+                        <div class="font-bold">День 6</div>
+                        <div class="text-xs text-gray-500">Домик на озере (Релакс)</div>
+                    </button>
+                    <button onclick="updateDay(7)" id="day-btn-7" class="day-btn w-full text-left px-4 py-3 rounded-lg hover:bg-gray-50 transition duration-200 border-l-4 border-transparent focus:outline-none whitespace-nowrap">
+                        <div class="font-bold">День 7</div>
+                        <div class="text-xs text-gray-500">Сувениры и Домой</div>
+                    </button>
+                </div>
+
+                <!-- Day Content -->
+                <div class="lg:w-3/4 bg-white rounded-xl shadow-md p-6 border border-gray-100 min-h-[400px]">
+                    <div id="day-content" class="h-full flex flex-col justify-between animate-fade-in">
+                        <!-- Content injected via JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Budget Section -->
+        <section id="budget" class="bg-gray-50 rounded-2xl p-6 md:p-8 border border-gray-200">
+            <h2 class="text-3xl font-bold text-gray-900 mb-6">Калькулятор Расходов (на 1 студента)</h2>
+            <div class="grid lg:grid-cols-2 gap-10">
+                <div class="space-y-8">
+                    <p class="text-gray-600">Настройте параметры под свой стиль поездки. Цены ориентировочные, в российских рублях (RUB).</p>
+                    
+                    <!-- Sliders -->
+                    <div class="space-y-4">
+                        <div>
+                            <label class="flex justify-between font-medium text-gray-700">
+                                <span>Уровень Жилья</span>
+                                <span id="label-housing" class="text-orange-600">Хостелы</span>
+                            </label>
+                            <input type="range" id="input-housing" min="1" max="3" value="1" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-orange-500">
+                            <div class="flex justify-between text-xs text-gray-400 mt-1">
+                                <span>Хостел</span>
+                                <span>Квартира (Airbnb)</span>
+                                <span>Отель</span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="flex justify-between font-medium text-gray-700">
+                                <span>Питание и Напитки</span>
+                                <span id="label-food" class="text-orange-600">Столовые + Шаурма</span>
+                            </label>
+                            <input type="range" id="input-food" min="1" max="3" value="2" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-orange-500">
+                            <div class="flex justify-between text-xs text-gray-400 mt-1">
+                                <span>Эконом</span>
+                                <span>Кафе/Бары</span>
+                                <span>Рестораны</span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="flex justify-between font-medium text-gray-700">
+                                <span>Развлечения и Сувениры</span>
+                                <span id="label-fun" class="text-orange-600">Стандарт</span>
+                            </label>
+                            <input type="range" id="input-fun" min="1" max="3" value="1" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-orange-500">
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-lg shadow-sm border-l-4 border-green-500">
+                        <div class="text-gray-500 text-sm">Итого на человека (без билетов Мск-Минск):</div>
+                        <div id="total-cost" class="text-4xl font-bold text-gray-900">18 500 ₽</div>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="budgetChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Logistics & Tips -->
+        <section id="logistics" class="grid md:grid-cols-2 gap-6">
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                <h3 class="text-xl font-bold text-gray-900 mb-4">🚆 Лайфхаки: Транспорт</h3>
+                <ul class="space-y-3">
+                    <li class="flex items-start">
+                        <span class="text-orange-500 mr-2 text-xl">‣</span>
+                        <p class="text-gray-600 text-sm"><strong>Москва-Минск:</strong> "Ласточка" — самый быстрый вариант (7 часов), но билеты разбирают за месяц. Плацкарт ночной — классика для студентов, экономит ночь в отеле.</p>
+                    </li>
+                    <li class="flex items-start">
+                        <span class="text-orange-500 mr-2 text-xl">‣</span>
+                        <p class="text-gray-600 text-sm"><strong>Замки (Мир/Несвиж):</strong> Прямых автобусов мало. Лучшая схема: Электричка до ст. Городея -> Автобус до Несвижа -> Такси до Мира (на 10 чел выгодно) -> Автобус в Минск.</p>
+                    </li>
+                    <li class="flex items-start">
+                        <span class="text-orange-500 mr-2 text-xl">‣</span>
+                        <p class="text-gray-600 text-sm"><strong>Такси:</strong> Работает Yandex Go. Цены ниже московских в 2-3 раза. Для 10 человек заказывайте 3 машины "Эконом" или 2 минивэна.</p>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                <h3 class="text-xl font-bold text-gray-900 mb-4">🏠 Лайфхак: Домик у Озера</h3>
+                <div class="bg-blue-50 p-4 rounded-lg mb-4">
+                    <p class="text-sm text-blue-800 font-semibold">Важно для группы 10 чел!</p>
+                    <p class="text-xs text-blue-700 mt-1">Отели редко имеют номера на всех рядом. Ваш выбор — "Усадьба" (Agro-estate).</p>
+                </div>
+                <ul class="space-y-3">
+                    <li class="flex items-start">
+                        <span class="text-green-500 mr-2 text-xl">✓</span>
+                        <p class="text-gray-600 text-sm"><strong>Где искать:</strong> Realt.by, Kufar.by (раздел "Агроусадьбы"). Booking не работает с картами РФ.</p>
+                    </li>
+                    <li class="flex items-start">
+                        <span class="text-green-500 mr-2 text-xl">✓</span>
+                        <p class="text-gray-600 text-sm"><strong>Локация:</strong> Ищите "Минское море" (Заславское вдхр) или Раубичи/Силичи. Это 20-30 мин от Минска на такси/автобусе. Браслав — слишком далеко для 5 дней (4.5 часа в одну сторону).</p>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-gray-800 text-white py-8 mt-12">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p class="text-sm text-gray-400">Сгенерировано для студенческой поездки 2024</p>
+            <div class="mt-4 flex justify-center space-x-4 text-xs text-gray-500">
+                <span>Бюджет: ~20-25к RUB</span>
+                <span>•</span>
+                <span>Виза: Не нужна</span>
+                <span>•</span>
+                <span>Карты: МИР работают</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- Data Definitions ---
+
+        // Itinerary Data
+        const itineraryData = {
+            1: {
+                title: "День 1: Прибытие и Погружение",
+                emoji: "🚆",
+                morning: "Прибытие на ЖД вокзал Минска. Заселение (рекомендую район пл. Победы или Немиги). Обед в 'Lido' (классика бюджетного питания).",
+                afternoon: "Прогулка по Верхнему городу. Необычное место: Музей 'Страна мини' (чтобы понять, что смотреть дальше) или прогулка по Троицкому предместью.",
+                evening: "Вечер на ул. Зыбицкая или Октябрьская. Октябрьская — это заводы, переделанные в арт-пространства, граффити, хипстерские бары (Хулиган, Депо). Идеально для студентов.",
+                transport: "Метро или пешком.",
+                tip: "Купите сим-карту life:) или A1 сразу на вокзале, интернет дешевый."
+            },
+            2: {
+                title: "День 2: Минск Андеграундный",
+                emoji: "🎨",
+                morning: "Комаровский рынок — за атмосферой и свежими фруктами/сырами. Попробуйте там местную шаурму (легендарную).",
+                afternoon: "Национальная библиотека (ромбокубооктаэдр) — поднимитесь на смотровую площадку. Рядом парк.",
+                evening: "Свободное время. Можно посетить Оперный театр (билеты дешевые, уровень высокий) или квест-рум (в Минске их очень много и качественно).",
+                transport: "Метро (ст. Восток для библиотеки).",
+                tip: "Используйте приложение Yandex Maps для транспорта, оно показывает движение автобусов в реальном времени."
+            },
+            3: {
+                title: "День 3: Замковый Квест",
+                emoji: "🏰",
+                morning: "Ранний старт (07:00). Электричка до ст. Городея. Оттуда автобус до Несвижского замка. Гуляем по парку и дворцу.",
+                afternoon: "Переезд в Мир (30 км). Для 10 человек лучше взять 3 такси от Несвижа до Мира (~30 BYN за машину), автобусы ходят редко. Осмотр Мирского замка.",
+                evening: "Автобус Мир -> Минск (бронировать заранее на сайте atlasbus.by или ticketbus.by!). Возвращение уставшими, но довольными.",
+                transport: "Электричка + Локальный автобус + Такси + Междугородний автобус.",
+                tip: "В Несвиже обязательно зайдите в Фарный костел."
+            },
+            4: {
+                title: "День 4: На Запад в Гродно",
+                emoji: "🦁",
+                morning: "Поезд бизнес-класса (штадлер) Минск-Гродно (днем) или обычный плацкарт. Время в пути ~4 часа.",
+                afternoon: "Заселение в Гродно. Обед на ул. Советская (пешеходная). Кофейни тут топ.",
+                evening: "Прогулка по набережной Немана. Посмотрите на Старый и Новый замки на закате. Гродно — самый европейский город Беларуси.",
+                transport: "Поезд межрегиональный.",
+                tip: "В Гродно много хостелов в исторических зданиях."
+            },
+            5: {
+                title: "День 5: Королевский Город",
+                emoji: "👑",
+                morning: "Посещение Старого Замка (после реконструкции). Пожарная каланча (можно подняться, если открыто).",
+                afternoon: "Лютеранская кирха и Коложская церковь (12 век! Уникальное место).",
+                evening: "Ужин в 'Трактир' или барах на Советской. Подготовка к отъезду на природу.",
+                transport: "Пешком (центр компактный).",
+                tip: "Попробуйте гродненский квас из желтых бочек, если сезон."
+            },
+            6: {
+                title: "День 6: Релакс на Природе",
+                emoji: "🌲",
+                morning: "Вариант 1: Поездка на Августовский канал (под Гродно) — шлюзы, теплоход. Вариант 2 (Рекомендую): Возврат ближе к Минску, аренда коттеджа (Усадьбы) с баней и мангалом.",
+                afternoon: "Шашлыки, баня, озеро. Если выбрали Минское море — можно арендовать яхту на час (на 10 чел недорого).",
+                evening: "Прощальный ужин у костра.",
+                transport: "Заказной микроавтобус до усадьбы или такси.",
+                tip: "Бронируйте усадьбу за 2-3 недели. Ищите 'Агроусадьба баня озеро'."
+            },
+            7: {
+                title: "День 7: Сувениры и Отъезд",
+                emoji: "👋",
+                morning: "Возвращение в Минск (если ночевали за городом). Покупка сувениров: Лен (ГУМ/ЦУМ), Сгущенка (Глубокская!), Шоколад 'Коммунарка'.",
+                afternoon: "Последний обед (Драники обязательно!). Посадка на поезд.",
+                evening: "Дорога в Москву.",
+                transport: "Такси/Электричка до вокзала.",
+                tip: "Не забудьте паспорт. Контроля на границе почти нет, но документы нужны."
+            }
+        };
+
+        // Budget Logic (RUB approx)
+        const costs = {
+            housing: [800, 1500, 3000], // Hostel, Apt, Hotel per night
+            food: [800, 1500, 3000], // Canteen, Cafe, Rest per day
+            fun: [300, 800, 1500], // Ticket/Souvenir avg per day
+            transport_base: 3000 // Local transport total avg for 7 days
+        };
+
+        // --- Functions ---
+
+        // Itinerary Update
+        function updateDay(dayNum) {
+            // Update Buttons
+            document.querySelectorAll('.day-btn').forEach(btn => {
+                btn.classList.remove('bg-orange-50', 'bg-orange-100', 'border-orange-500');
+                btn.classList.add('border-transparent', 'hover:bg-gray-50');
+            });
+            const activeBtn = document.getElementById(`day-btn-${dayNum}`);
+            activeBtn.classList.remove('border-transparent', 'hover:bg-gray-50');
+            activeBtn.classList.add('bg-orange-50', 'border-orange-500');
+
+            // Update Content with Fade Animation
+            const contentDiv = document.getElementById('day-content');
+            contentDiv.classList.remove('opacity-100');
+            contentDiv.classList.add('opacity-0');
+
+            setTimeout(() => {
+                const data = itineraryData[dayNum];
+                contentDiv.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-2xl font-bold text-gray-800">${data.emoji} ${data.title}</h3>
+                            <span class="px-3 py-1 bg-gray-100 text-gray-600 rounded-full text-xs font-semibold">6-7 Июня</span>
+                        </div>
+                        <div class="space-y-4">
+                            <div class="p-3 bg-orange-50 rounded-lg border-l-4 border-orange-400">
+                                <p class="text-sm font-semibold text-orange-800">Утро</p>
+                                <p class="text-gray-700">${data.morning}</p>
+                            </div>
+                            <div class="p-3 bg-blue-50 rounded-lg border-l-4 border-blue-400">
+                                <p class="text-sm font-semibold text-blue-800">День</p>
+                                <p class="text-gray-700">${data.afternoon}</p>
+                            </div>
+                            <div class="p-3 bg-purple-50 rounded-lg border-l-4 border-purple-400">
+                                <p class="text-sm font-semibold text-purple-800">Вечер</p>
+                                <p class="text-gray-700">${data.evening}</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-gray-100 grid grid-cols-2 gap-4">
+                        <div>
+                            <p class="text-xs text-gray-400 uppercase font-bold">Транспорт</p>
+                            <p class="text-sm text-gray-700">${data.transport}</p>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-400 uppercase font-bold">Совет</p>
+                            <p class="text-sm text-gray-700 italic">"${data.tip}"</p>
+                        </div>
+                    </div>
+                `;
+                contentDiv.classList.remove('opacity-0');
+                contentDiv.classList.add('opacity-100');
+            }, 200);
+        }
+
+        // Budget Calculation
+        function updateBudget() {
+            const days = 6;
+            const houseLvl = document.getElementById('input-housing').value - 1;
+            const foodLvl = document.getElementById('input-food').value - 1;
+            const funLvl = document.getElementById('input-fun').value - 1;
+
+            // Labels update
+            const housingLabels = ["Хостел (койка)", "Квартира (Airbnb)", "Отель 3-4*"];
+            const foodLabels = ["Эконом (столовые)", "Средний (кафе)", "Рестораны/Бары"];
+            const funLabels = ["Минимум", "Стандарт", "Максимум"];
+
+            document.getElementById('label-housing').innerText = housingLabels[houseLvl];
+            document.getElementById('label-food').innerText = foodLabels[foodLvl];
+            document.getElementById('label-fun').innerText = funLabels[funLvl];
+
+            // Calc
+            const housingCost = costs.housing[houseLvl] * days;
+            const foodCost = costs.food[foodLvl] * days;
+            const funCost = costs.fun[funLvl] * days;
+            const total = housingCost + foodCost + funCost + costs.transport_base;
+
+            // Update Text
+            document.getElementById('total-cost').innerText = total.toLocaleString('ru-RU') + " ₽";
+
+            // Update Chart
+            budgetChart.data.datasets[0].data = [housingCost, foodCost, funCost, costs.transport_base];
+            budgetChart.update();
+        }
+
+        // Smooth Scroll
+        function scrollToSection(id) {
+            document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // --- Charts Initialization ---
+        
+        // 1. Balance Pie Chart
+        const ctxBalance = document.getElementById('balanceChart').getContext('2d');
+        new Chart(ctxBalance, {
+            type: 'doughnut',
+            data: {
+                labels: ['Город & Тусовки', 'Замки & История', 'Природа & Релакс', 'Дорога'],
+                datasets: [{
+                    data: [30, 25, 25, 20],
+                    backgroundColor: ['#3b82f6', '#f97316', '#22c55e', '#9ca3af'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom' }
+                }
+            }
+        });
+
+        // 2. Budget Bar Chart
+        const ctxBudget = document.getElementById('budgetChart').getContext('2d');
+        const budgetChart = new Chart(ctxBudget, {
+            type: 'bar',
+            data: {
+                labels: ['Жилье', 'Еда', 'Досуг', 'Транспорт (местный)'],
+                datasets: [{
+                    label: 'Расходы (RUB)',
+                    data: [0,0,0,0], // Initial dummy data, updated immediately
+                    backgroundColor: ['#f97316', '#3b82f6', '#a855f7', '#9ca3af'],
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { beginAtZero: true }
+                },
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        });
+
+        // --- Init ---
+        document.addEventListener('DOMContentLoaded', () => {
+            updateDay(1); // Load Day 1
+            
+            // Listeners for sliders
+            ['input-housing', 'input-food', 'input-fun'].forEach(id => {
+                document.getElementById(id).addEventListener('input', updateBudget);
+            });
+            
+            updateBudget(); // Initial calc
+        });
+
+    </script>
+</body>
+</html>
